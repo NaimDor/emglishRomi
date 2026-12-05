@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מדברים אנגלית! 🎤 משחק מילים</title>
+<meta name="description" content="משחק תרגול אוצר מילים באנגלית לכיתה ב' – רואים תמונה, אומרים את המילה בקול!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff5fa2;--orange:#ff9f1c;--yellow:#ffd23f;--green:#2ec4b6;--blue:#3a86ff;--purple:#8338ec;
+  --ink:#2b2350;--card:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Varela Round',system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,#ffe3f1 0%,#e3f0ff 50%,#e6fff6 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+.bgdots{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:radial-gradient(#ffffff 2px,transparent 2.5px);background-size:28px 28px}
+.en{font-family:'Fredoka','Varela Round',sans-serif;direction:ltr;unicode-bidi:isolate}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.screen{display:none}
+.screen.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:bold;box-shadow:0 3px 0 rgba(0,0,0,.08);display:flex;align-items:center;gap:6px;font-size:17px}
+.iconbtn{border:none;background:#fff;border-radius:50%;width:42px;height:42px;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.1);cursor:pointer}
+
+/* home */
+.hero{text-align:center;margin:8px 0 14px}
+.hero h1{font-size:34px;margin:4px 0;line-height:1.1;
+  background:linear-gradient(90deg,var(--pink),var(--orange),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0;font-size:16px;opacity:.8}
+.mascot{font-size:64px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.box{background:#fff;border-radius:24px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.07);margin-bottom:14px}
+.box h3{margin:0 0 10px;font-size:18px}
+.who{display:flex;gap:10px}
+.who button{flex:1;border:3px solid #eee;background:#fafafa;border-radius:18px;padding:10px;font-size:18px;font-family:inherit;cursor:pointer}
+.who button.sel{border-color:var(--purple);background:#f2eaff}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{border:3px solid transparent;border-radius:18px;padding:8px 4px 6px;text-align:center;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink);position:relative;transition:transform .1s}
+.cat:active{transform:scale(.95)}
+.cat .e{font-size:28px;display:block}
+.cat.sel{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+.cat .bar{height:6px;background:rgba(255,255,255,.7);border-radius:6px;margin-top:5px;overflow:hidden}
+.cat .bar i{display:block;height:100%;background:var(--ink);opacity:.55;border-radius:6px}
+.cat .chk{position:absolute;top:4px;left:6px;font-size:14px;display:none}
+.cat.sel .chk{display:block}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{border:none;background:#f1f1f6;border-radius:999px;padding:8px 12px;font-family:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.sel{background:var(--ink);color:#fff}
+.big{display:block;width:100%;border:none;border-radius:22px;padding:16px;font-size:24px;font-family:inherit;font-weight:bold;color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,var(--pink),var(--orange));box-shadow:0 6px 0 #c94080;transition:transform .08s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c94080}
+.big.alt{background:linear-gradient(90deg,var(--blue),var(--purple));box-shadow:0 6px 0 #4b2a9e}
+.big.green{background:linear-gradient(90deg,#20bf6b,var(--green));box-shadow:0 6px 0 #148a63}
+.big:disabled{opacity:.5}
+.small{font-size:13px;opacity:.7;text-align:center;margin-top:8px}
+.warn{background:#fff4d6;border:2px dashed var(--orange);border-radius:16px;padding:10px;font-size:14px;margin-bottom:12px;display:none}
+
+/* game */
+.progress{height:14px;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:10px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:10px;transition:width .4s}
+.card{background:var(--card);border-radius:30px;padding:16px 14px 18px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.08);position:relative}
+.card.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.card.yay{animation:yay .6s}
+@keyframes yay{30%{transform:scale(1.05) rotate(-2deg)}60%{transform:scale(.98) rotate(1deg)}}
+.pic{height:190px;display:flex;align-items:center;justify-content:center;margin:4px 0 6px}
+.pic .emo{font-size:130px;line-height:1;filter:drop-shadow(0 6px 4px rgba(0,0,0,.12))}
+.pic .emo.multi{font-size:84px;letter-spacing:4px}
+.pic .stack{display:flex;flex-direction:column;align-items:center;line-height:1}
+.pic .stack span:first-child{font-size:56px}
+.pic .stack span:last-child{font-size:110px}
+.num{font-family:'Fredoka',sans-serif;font-weight:700;font-size:160px;line-height:1;
+  -webkit-text-stroke:4px rgba(0,0,0,.12);text-shadow:6px 8px 0 rgba(0,0,0,.1)}
+.blob{width:150px;height:120px;border-radius:55% 45% 50% 50%/60% 55% 45% 40%;box-shadow:inset -10px -12px 0 rgba(0,0,0,.12), inset 10px 10px 0 rgba(255,255,255,.35)}
+.he{font-size:40px;font-weight:bold;margin:0}
+.cue{font-size:15px;opacity:.65;margin:2px 0 10px}
+.answer{font-size:44px;font-weight:700;color:var(--purple);min-height:0;margin:4px 0;display:none}
+.answer.on{display:block;animation:pop .3s}
+.hint{font-size:20px;color:var(--orange);min-height:0;display:none;margin:4px 0}
+.hint.on{display:block}
+.heard{font-size:15px;min-height:22px;opacity:.75;margin:6px 0}
+.mic{width:112px;height:112px;border-radius:50%;border:none;font-size:52px;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff8cc0,var(--pink));box-shadow:0 7px 0 #c94080;position:relative;margin:4px auto 0;display:block;transition:transform .08s}
+.mic:active{transform:translateY(4px);box-shadow:0 3px 0 #c94080}
+.mic.listening{background:radial-gradient(circle at 35% 30%,#7de3d8,var(--green));box-shadow:0 7px 0 #168f84}
+.mic.listening::before,.mic.listening::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid var(--green);animation:ring 1.2s infinite;opacity:0}
+.mic.listening::after{animation-delay:.6s}
+@keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.miclabel{font-size:16px;margin-top:10px;font-weight:bold}
+.tools{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.tool{border:none;border-radius:16px;padding:10px 14px;font-family:inherit;font-size:16px;cursor:pointer;background:#f1eefc;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.tool:active{transform:translateY(2px)}
+.selfcheck{display:none;gap:10px;justify-content:center;margin-top:12px}
+.selfcheck.on{display:flex}
+.selfcheck button{flex:1;max-width:170px}
+.next{margin-top:14px;display:none}
+.next.on{display:block}
+.praise{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);z-index:50;font-size:42px;font-weight:bold;color:#fff;
+  background:linear-gradient(90deg,var(--purple),var(--pink));padding:14px 26px;border-radius:30px;box-shadow:0 10px 30px rgba(131,56,236,.4);white-space:nowrap;pointer-events:none}
+.praise.on{animation:praise 1.3s ease forwards}
+@keyframes praise{0%{transform:translate(-50%,-50%) scale(0) rotate(-10deg)}20%{transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
+.streak{position:absolute;top:12px;left:14px;font-size:16px;font-weight:bold;color:var(--orange);display:none}
+.streak.on{display:block;animation:pop .3s}
+.starsfly{position:absolute;top:12px;right:14px;font-size:18px}
+.particle{position:fixed;z-index:60;pointer-events:none;font-size:26px;will-change:transform}
+
+/* end */
+.trophy{font-size:110px;text-align:center;animation:bob 2s infinite}
+.score{text-align:center;font-size:30px;font-weight:bold;margin:6px 0}
+.starsrow{text-align:center;font-size:42px;letter-spacing:6px;margin:6px 0}
+.wordlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wordlist span{background:#f4f1ff;border-radius:14px;padding:6px 10px;font-size:16px;cursor:pointer}
+.stickers{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:30px;min-height:36px}
+footer{text-align:center;font-size:12px;opacity:.55;margin-top:18px}
+
+/* scenes for prepositions */
+.scene{position:relative;width:230px;height:190px}
+.scene .tbl{position:absolute;left:35px;top:70px;width:160px;height:18px;background:#8ecae6;border-radius:6px;box-shadow:0 4px 0 #5fa8c9}
+.scene .leg{position:absolute;top:84px;width:14px;height:96px;background:#8ecae6;border-radius:4px}
+.scene .l1{left:45px}.scene .l2{left:171px}
+.scene .kid{position:absolute;font-size:64px;line-height:1}
+.scene .boxb{position:absolute;left:55px;top:95px;width:120px;height:85px;background:#d4a373;border-radius:6px;box-shadow:inset 0 10px 0 #bc8a5f;z-index:2}
+.scene.near .tbl{left:10px}.scene.near .l1{left:20px}.scene.near .l2{left:146px}
+.scene.near .chair{position:absolute}
+</style>
+</head>
+<body>
+<div class="bgdots"></div>
+<main>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="top">
+    <div class="pill">⭐ <span id="totalStars">0</span></div>
+    <div class="pill">🏅 <span id="masteredCount">0</span>/<span id="wordCount">0</span></div>
+    <button class="iconbtn" id="soundBtn" title="צלילים">🔊</button>
+  </div>
+  <div class="hero">
+    <div class="mascot">🦉</div>
+    <h1>מדברים אנגלית!</h1>
+    <p>רואים תמונה 👀 · אומרים באנגלית 🎤 · אוספים כוכבים ⭐</p>
+  </div>
+
+  <div class="warn" id="noSpeech"></div>
+
+  <div class="box">
+    <h3>מי משחק?</h3>
+    <div class="who">
+      <button data-g="f" class="sel">👧 אני בת</button>
+      <button data-g="m">👦 אני בן</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>על מה מתאמנים? <span style="font-weight:normal;font-size:14px;opacity:.6">(אפשר לבחור כמה)</span></h3>
+    <div class="cats" id="cats"></div>
+    <div class="row">
+      <button class="chip" id="allBtn">✨ הכל</button>
+      <button class="chip" id="hardBtn">💪 מילים שקשות לי</button>
+    </div>
+    <div class="row" id="lenRow">
+      <span style="align-self:center;font-size:14px">כמה מילים בסיבוב:</span>
+      <button class="chip sel" data-n="10">10</button>
+      <button class="chip" data-n="20">20</button>
+      <button class="chip" data-n="999">הכל</button>
+    </div>
+  </div>
+
+  <button class="big" id="startBtn">🚀 יאללה מתחילים!</button>
+  <div class="small" id="micTip">בפעם הראשונה הדפדפן ישאל אם מותר להשתמש במיקרופון – לוחצים "אפשר" 🎙️</div>
+  <footer>מבדק אוצר מילים באנגלית · כיתה ב' · נבנה באהבה 💜</footer>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="top">
+    <button class="iconbtn" id="quitBtn" title="יציאה">🏠</button>
+    <div class="pill" id="counter">1 / 10</div>
+    <div class="pill">⭐ <span id="roundStars">0</span></div>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <div class="card" id="card">
+    <div class="streak" id="streak"></div>
+    <div class="pic" id="pic"></div>
+    <p class="he" id="he"></p>
+    <p class="cue" id="cue">איך אומרים את זה באנגלית?</p>
+    <div class="hint" id="hint"></div>
+    <div class="answer en" id="answer"></div>
+    <div class="heard" id="heard"></div>
+
+    <div id="micArea">
+      <button class="mic" id="micBtn">🎤</button>
+      <div class="miclabel" id="micLabel">לחצי ותגידי באנגלית</div>
+    </div>
+
+    <div class="selfcheck" id="selfcheck">
+      <button class="big green" id="gotIt">✅ אמרתי נכון</button>
+      <button class="big alt" id="notYet">🔁 עוד לא</button>
+    </div>
+
+    <div class="tools" id="tools">
+      <button class="tool" id="hintBtn">💡 רמז</button>
+      <button class="tool" id="hearBtn">🔊 איך אומרים?</button>
+      <button class="tool" id="skipBtn">⏭️ דלג</button>
+    </div>
+    <button class="big alt next" id="nextBtn">➡️ למילה הבאה</button>
+  </div>
+</section>
+
+<!-- END -->
+<section id="end" class="screen">
+  <div class="box" style="margin-top:10px">
+    <div class="trophy" id="trophy">🏆</div>
+    <div class="score" id="endTitle"></div>
+    <div class="starsrow" id="endStars"></div>
+    <p style="text-align:center;margin:4px 0 0" id="endLine"></p>
+  </div>
+  <div class="box">
+    <h3>🎁 מדבקה חדשה לאוסף!</h3>
+    <div class="stickers" id="stickers"></div>
+  </div>
+  <div class="box" id="practiceBox">
+    <h3>📝 מילים לתרגל עוד <span style="font-weight:normal;font-size:13px;opacity:.6">(לחיצה = לשמוע)</span></h3>
+    <div class="wordlist" id="practiceList"></div>
+  </div>
+  <button class="big" id="againBtn">🔁 עוד סיבוב!</button>
+  <div style="height:12px"></div>
+  <button class="big alt" id="homeBtn">🏠 לתפריט</button>
+</section>
+
+</main>
+<div class="praise" id="praise"></div>
+
+<script>
+// ---------- WORDS (from the class word list) ----------
+// [english, hebrew, picture, category, [extra accepted answers]]
+const CATS = {
+  family:  {name:"משפחה", e:"👨‍👩‍👧", c:"#ffd6e8"},
+  winter:  {name:"חורף", e:"❄️", c:"#d6ecff"},
+  numbers: {name:"מספרים", e:"🔢", c:"#fff1c2"},
+  daily:   {name:"יום יום", e:"📅", c:"#e0f7e9"},
+  colors:  {name:"צבעים", e:"🎨", c:"#ffe0cc"},
+  home:    {name:"בבית", e:"🏠", c:"#efe3ff"},
+  rooms:   {name:"חדרים", e:"🛋️", c:"#ffe6f0"},
+  transport:{name:"תחבורה", e:"🚗", c:"#dff6ff"},
+  friends: {name:"חיות וחברים", e:"🐶", c:"#fff0d6"},
+  feelings:{name:"רגשות", e:"😊", c:"#fffbd0"},
+  birthday:{name:"יום הולדת", e:"🎂", c:"#ffe0ea"},
+  play:    {name:"משחקים וטבע", e:"🎈", c:"#e2fbe6"},
+  where:   {name:"איפה?", e:"📦", c:"#e8ecff"},
+  actions: {name:"פעולות", e:"🏃", c:"#ffeede"},
+  world:   {name:"עולם ושמיים", e:"🌍", c:"#dcf3ff"},
+  class:   {name:"בכיתה", e:"🏫", c:"#f3e8ff"},
+};
+const W = [
+ ["boy","בן / ילד","👦","family"],
+ ["girl","בת / ילדה","👧","family"],
+ ["family","משפחה","👨‍👩‍👧‍👦","family"],
+ ["father","אבא","👨","family",["dad","daddy"]],
+ ["mother","אמא","👩","family",["mom","mommy","mum","mam"]],
+ ["sister","אחות","👧🏼","family"],
+ ["brother","אח","👦🏻","family"],
+ ["baby","תינוק","👶","family"],
+ ["grandfather","סבא","👴","family",["grandpa","granddad","grandfather"]],
+ ["grandmother","סבתא","👵","family",["grandma","granny"]],
+
+ ["coat","מעיל","🧥","winter"],
+ ["cold","קר","🥶","winter"],
+ ["gloves","כפפות","🧤","winter",["glove"]],
+ ["outside","בחוץ","🏡🌳","winter"],
+ ["play","לשחק","⚽🧒","winter"],
+ ["hat","כובע","🎩","winter"],
+ ["scarf","צעיף","🧣","winter"],
+
+ ["one","אחד","num:1","numbers",["won","1","on","van"]],
+ ["two","שתיים","num:2","numbers",["to","too","2","tu","tow"]],
+ ["three","שלוש","num:3","numbers",["3","tree","free"]],
+ ["four","ארבע","num:4","numbers",["for","fore","4","far"]],
+ ["five","חמש","num:5","numbers",["5","fife"]],
+ ["six","שש","num:6","numbers",["6","sex","sicks"]],
+ ["seven","שבע","num:7","numbers",["7"]],
+ ["eight","שמונה","num:8","numbers",["ate","8","ait"]],
+ ["nine","תשע","num:9","numbers",["9","nein","night"]],
+ ["ten","עשר","num:10","numbers",["10","tan","then"]],
+
+ ["telephone","טלפון","☎️","daily",["phone"]],
+ ["today","היום","📅","daily",["to day"]],
+ ["trip","טיול / נסיעה","🧳✈️","daily"],
+ ["work","עבודה","💼","daily"],
+ ["far away","רחוק","🧒➡️🏔️","daily",["far","faraway"]],
+ ["noisy","מרעיש","📢","daily",["noise"]],
+ ["sick","חולה","🤒","daily"],
+
+ ["red","אדום","color:#ef233c","colors",["read","rad","rid"]],
+ ["blue","כחול","color:#1e90ff","colors",["blew"]],
+ ["yellow","צהוב","color:#ffd60a","colors"],
+ ["green","ירוק","color:#2dc653","colors"],
+ ["orange","כתום","color:#ff8500","colors"],
+ ["black","שחור","color:#1b1b1b","colors"],
+ ["brown","חום","color:#8d5524","colors"],
+ ["white","לבן","color:#ffffff","colors",["wight","why"]],
+ ["pink","ורוד","color:#ff8fc7","colors"],
+ ["purple","סגול","color:#8e44ad","colors"],
+
+ ["chair","כיסא","🪑","home",["cher","share"]],
+ ["bed","מיטה","🛏️","home",["bad","bet"]],
+ ["book","ספר","📚","home"],
+ ["door","דלת","🚪","home",["dor","doors"]],
+ ["floor","רצפה","svg:floor","home",["flor"]],
+ ["house","בית","🏠","home"],
+ ["roof","גג","stack:👇|🏠","home",["ruff","rough"]],
+ ["window","חלון","🪟","home"],
+ ["pillow","כרית","svg:pillow","home"],
+ ["toaster","טוסטר / מצנם","svg:toaster","home"],
+ ["washing machine","מכונת כביסה","svg:washer","home",["washer","washing"]],
+
+ ["room","חדר","🪟🪑🖼️","rooms"],
+ ["bathroom","חדר אמבטיה","🛁🚽","rooms",["bath room"]],
+ ["bedroom","חדר שינה","🛏️🧸","rooms",["bed room"]],
+ ["kitchen","מטבח","🍳🍽️","rooms"],
+ ["laundry room","חדר כביסה","👕🧺🫧","rooms",["laundry"]],
+ ["living room","סלון","🛋️📺","rooms",["livingroom"]],
+
+ ["airplane","מטוס","✈️","transport",["plane","aeroplane","air plane"]],
+ ["bus","אוטובוס","🚌","transport",["boss","bass"]],
+ ["car","מכונית","🚗","transport",["card","core"]],
+ ["bicycle","אופניים","🚲","transport",["bike"]],
+ ["ship","אנייה","🚢","transport",["sheep","chip"]],
+ ["train","רכבת","🚆","transport"],
+
+ ["dog","כלב","🐶","friends",["dug","doug"]],
+ ["cat","חתול","🐱","friends",["cut","kat"]],
+ ["hug","לחבק","🤗","friends",["hog","hugs"]],
+ ["pet","חיית מחמד","🐾🐕","friends",["pat","bet"]],
+ ["sleep","לישון","😴","friends"],
+ ["toy","צעצוע","🧸","friends",["toys","toi"]],
+
+ ["afraid","מפחד / חושש","😨","feelings",["scared","a fraid"]],
+ ["angry","כועס","😠","feelings"],
+ ["happy","שמח","😄","feelings"],
+ ["sad","עצוב","😢","feelings"],
+ ["surprised","מופתע","😲","feelings",["surprise"]],
+ ["silly","טיפשי / מצחיק","🤪","feelings",["sily","sealy"]],
+
+ ["birthday","יום הולדת","🥳","birthday",["birth day"]],
+ ["cake","עוגה","🎂","birthday",["cak","kek"]],
+ ["candle","נר","🕯️","birthday",["candel"]],
+ ["gift","מתנה","🎁","birthday",["present"]],
+ ["poster","פוסטר","🖼️","birthday",["post her"]],
+
+ ["up","למעלה","⬆️","play",["app","op"]],
+ ["down","למטה","⬇️","play"],
+ ["small","קטן","🐤","play"],
+ ["big","גדול","🐘","play"],
+ ["flower","פרח","🌼","play",["flour"]],
+ ["truck","משאית","🚚","play",["track"]],
+ ["jump rope","חבל קפיצה","🪢","play",["jumping rope","skipping rope","jumprope"]],
+ ["flowerpot","עציץ","🪴","play",["flower pot"]],
+ ["clown","ליצן","🤡","play"],
+ ["frog","צפרדע","🐸","play"],
+ ["ball","כדור","⚽","play",["bowl","bull"]],
+ ["tree","עץ","🌳","play",["three"]],
+ ["water","מים","💧","play",["what are"]],
+ ["balloon","בלון","🎈","play"],
+
+ ["under","מתחת","pos:under","where"],
+ ["in","בתוך","pos:in","where",["inn","inside"]],
+ ["near","ליד","pos:near","where",["nir","neer"]],
+ ["on","על","pos:on","where",["own","an"]],
+
+ ["jump","לקפוץ","🦘","actions",["jam","jumps"]],
+ ["run","לרוץ","🏃","actions",["ran","rum"]],
+ ["fall","ליפול","🍂🤕","actions",["fell","fol"]],
+ ["think","לחשוב","🤔","actions",["thing","sink","fink"]],
+ ["walk","ללכת","🚶","actions",["work","woke"]],
+ ["leave","לעזוב","👋🚪","actions",["live","leaf"]],
+ ["swim","לשחות","🏊","actions"],
+ ["legs","רגליים","🦵🦵","actions",["leg","lags"]],
+
+ ["park","פארק","🏞️","world",["bark"]],
+ ["picnic","פיקניק","🧺🥪","world",["pick nick"]],
+ ["beautiful","יפה","🌈🌸","world"],
+ ["world","עולם","🌍","world",["word","whirled"]],
+ ["sun","שמש","☀️","world",["son"]],
+ ["sky","שמיים","☁️🌤️","world"],
+
+ ["stand up","עמוד / עמדי","stack:⬆️|🧍","class",["stand"]],
+ ["sit down","שב / שבי","stack:⬇️|🪑","class",["sit","sat down"]],
+ ["listen","להקשיב","👂","class",["lesson"]],
+ ["quiet","שקט","🤫","class",["quite","quit"]],
+ ["look at","להסתכל על","👀","class",["look"]],
+ ["point to","להצביע על","👉","class",["point","point at"]],
+].map(([en,he,pic,cat,alt])=>({en,he,pic,cat,alt:alt||[]}));
+
+// ---------- STATE / STORAGE ----------
+const store = {
+  get(k,d){try{const v=localStorage.getItem("ew_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("ew_"+k,JSON.stringify(v))}catch(e){}}
+};
+let gender = store.get("gender","f");
+let soundOn = store.get("sound",true);
+let stats = store.get("stats",{});        // en -> {ok, miss}
+let totalStars = store.get("stars",0);
+let stickers = store.get("stickers",[]);
+let selected = new Set(store.get("cats",["family"]));
+let roundLen = store.get("len",10);
+let hardMode = false;
+
+const T = {
+  f:{press:"לחצי ותגידי באנגלית",listen:"מקשיבה... דברי עכשיו 👂",again:"כמעט! נסי שוב 💪",
+     praise:["כל הכבוד!","מדהימה!","אלופה!","את כוכבת! ⭐","מושלם!","גאונה!","וואו! 🤩","יפה מאוד!"],
+     say:"עכשיו את – תגידי את המילה 🎤",hearIt:"🔊 איך אומרים?",gotIt:"✅ אמרתי נכון",
+     end:["את אלופה! 🏆","עבודה מצוינת! 🌟","כל הכבוד, המשיכי ככה! 💪","יופי של התחלה! 🌱"],
+     noMicFallback:"לחצי 🔊 כדי לשמוע, תגידי בקול, ואז סמני אם צדקת"},
+  m:{press:"לחץ ותגיד באנגלית",listen:"מקשיב... דבר עכשיו 👂",again:"כמעט! נסה שוב 💪",
+     praise:["כל הכבוד!","מדהים!","אלוף!","אתה כוכב! ⭐","מושלם!","גאון!","וואו! 🤩","יפה מאוד!"],
+     say:"עכשיו אתה – תגיד את המילה 🎤",hearIt:"🔊 איך אומרים?",gotIt:"✅ אמרתי נכון",
+     end:["אתה אלוף! 🏆","עבודה מצוינת! 🌟","כל הכבוד, המשך ככה! 💪","יופי של התחלה! 🌱"],
+     noMicFallback:"לחץ 🔊 כדי לשמוע, תגיד בקול, ואז סמן אם צדקת"}
+};
+const EN_PRAISE = ["Great job!","Awesome!","Excellent!","Super!","Well done!","Amazing!","Perfect!"];
+const STICKERS = "🦄🐼🦊🐯🐨🐙🦋🐞🐬🦖🐳🦁🐸🐵🐧🦉🐝🐢🦜🐱🌈🍦🍩🍓🍉🚀🎈🎨🎸⚽🏆👑💎🌟🍭🧁".match(/\p{Extended_Pictographic}/gu);
+
+// ---------- SPEECH ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasSR = !!SR;
+let rec = null, listening = false;
+
+function speak(text, rate=0.85){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang="en-US"; u.rate=rate; u.pitch=1.1;
+    const v = speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang) && /samantha|google|female|zira|aria|jenny/i.test(v.name))
+           || speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
+
+const DIG = {"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten"};
+function norm(s){
+  return (" "+String(s).toLowerCase()+" ")
+    .replace(/\b(10|[0-9])\b/g,m=>DIG[m]||m)
+    .replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1))}p=c}
+  return p[n];
+}
+function isMatch(transcripts, w){
+  const targets = [w.en, ...w.alt].map(norm);
+  for(const raw of transcripts){
+    const t = norm(raw); if(!t) continue;
+    const tc = t.replace(/ /g,"");
+    const words = t.split(" ");
+    for(const g of targets){
+      const gc = g.replace(/ /g,"");
+      if(t===g || tc===gc) return true;
+      if((" "+t+" ").includes(" "+g+" ")) return true;
+      const tol = gc.length>=7?2:gc.length>=4?1:0;
+      if(tol && lev(tc,gc)<=tol) return true;
+      // single word inside a short phrase ("it's a dog")
+      if(!g.includes(" ") && tol) for(const x of words) if(lev(x,gc)<=tol) return true;
+      // multi-word phrase inside longer speech
+      if(g.includes(" ") && tc.includes(gc)) return true;
+    }
+  }
+  return false;
+}
+
+// ---------- SOUND FX ----------
+let actx=null;
+function tone(freqs, dur=.12, type="sine", gap=.09, vol=.18){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t0 = actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=type; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+i*gap); g.gain.linearRampToValueAtTime(vol,t0+i*gap+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t0+i*gap+dur+.15);
+      o.connect(g); g.connect(actx.destination); o.start(t0+i*gap); o.stop(t0+i*gap+dur+.2);
+    });
+  }catch(e){}
+}
+const sfx = {
+  ok:()=>tone([523,659,784,1047],.12,"triangle"),
+  bad:()=>tone([330,262],.18,"sine",.15,.12),
+  tap:()=>tone([880],.05,"sine",.05,.08),
+  win:()=>tone([523,659,784,659,784,1047,1319],.14,"triangle",.11),
+  start:()=>tone([660,880],.08,"sine",.08,.1),
+};
+
+// ---------- PICTURES ----------
+const SVGS = {
+  floor:`<svg width="200" height="170" viewBox="0 0 200 170"><rect x="0" y="0" width="200" height="70" fill="#fdf0d5"/><rect x="140" y="10" width="40" height="60" fill="#fff" stroke="#ddd" stroke-width="3"/>
+    <polygon points="0,70 200,70 200,170 0,170" fill="#b5651d"/>${[0,1,2,3,4].map(i=>`<line x1="0" y1="${90+i*20}" x2="200" y2="${90+i*20}" stroke="#8b4513" stroke-width="3"/>`).join("")}
+    ${[30,110,70,160,40].map((x,i)=>`<line x1="${x}" y1="${70+i*20}" x2="${x}" y2="${90+i*20}" stroke="#8b4513" stroke-width="3"/>`).join("")}
+    <text x="100" y="62" font-size="40" text-anchor="middle">👇</text></svg>`,
+  pillow:`<svg width="200" height="150" viewBox="0 0 200 150"><path d="M20 40 Q10 75 20 110 Q100 130 180 110 Q190 75 180 40 Q100 20 20 40Z" fill="#8ecdf7" stroke="#4a9fd8" stroke-width="4"/>
+    ${[[50,55],[90,50],[130,55],[160,75],[60,90],[100,85],[140,95],[35,75]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#fff"/>`).join("")}
+    <path d="M150 38 Q185 75 150 117" stroke="#1d4e89" stroke-width="18" fill="none" opacity=".8"/></svg>`,
+  toaster:`<svg width="200" height="170" viewBox="0 0 200 170"><rect x="80" y="10" width="40" height="45" rx="10" fill="#e9a35b" stroke="#a0612b" stroke-width="3"/>
+    <rect x="30" y="45" width="140" height="100" rx="26" fill="#c9ced6" stroke="#7d8590" stroke-width="4"/>
+    <rect x="65" y="45" width="70" height="10" rx="4" fill="#555"/><rect x="40" y="60" width="120" height="8" rx="4" fill="#e6e9ee"/>
+    <rect x="160" y="80" width="18" height="10" rx="3" fill="#555"/><rect x="45" y="145" width="20" height="10" rx="3" fill="#555"/><rect x="135" y="145" width="20" height="10" rx="3" fill="#555"/></svg>`,
+  washer:`<svg width="180" height="190" viewBox="0 0 180 190"><rect x="15" y="10" width="150" height="170" rx="16" fill="#fafafa" stroke="#b9bec7" stroke-width="5"/>
+    <rect x="15" y="10" width="150" height="36" rx="16" fill="#ff8fc7"/><circle cx="135" cy="28" r="9" fill="#fff"/><rect x="30" y="22" width="40" height="10" rx="5" fill="#fff"/>
+    <circle cx="90" cy="115" r="50" fill="#d3d6db"/><circle cx="90" cy="115" r="38" fill="#7cc6fe"/><path d="M58 120 Q90 100 122 120 Q122 150 90 153 Q58 150 58 120Z" fill="#3a86ff" opacity=".6"/>
+    <circle cx="78" cy="100" r="7" fill="#fff" opacity=".8"/></svg>`
+};
+function renderPic(w){
+  const p = w.pic;
+  if(p.startsWith("num:")){
+    const n=+p.slice(4); const cols=["#ef476f","#f78c6b","#ffd166","#06d6a0","#118ab2","#3a0ca3","#9b5de5","#f15bb5","#fee440","#00bbf9"];
+    return `<div class="num en" style="color:${cols[(n-1)%10]}">${n}</div>`;
+  }
+  if(p.startsWith("color:")){
+    const c=p.slice(6);
+    return `<div class="blob" style="background:${c};${c==="#ffffff"?"border:4px solid #ddd":""}"></div>`;
+  }
+  if(p.startsWith("svg:")) return SVGS[p.slice(4)];
+  if(p.startsWith("stack:")){ const [a,b]=p.slice(6).split("|"); return `<div class="stack"><span>${a}</span><span>${b}</span></div>`; }
+  if(p.startsWith("pos:")){
+    const k=p.slice(4), kid=`<span class="kid" style="KIDPOS">🐱</span>`;
+    const table=`<div class="tbl"></div><div class="leg l1"></div><div class="leg l2"></div>`;
+    if(k==="under") return `<div class="scene">${table}${kid.replace("KIDPOS","left:83px;top:118px")}</div>`;
+    if(k==="on")    return `<div class="scene">${table}${kid.replace("KIDPOS","left:83px;top:6px")}</div>`;
+    if(k==="near")  return `<div class="scene near">${table}${kid.replace("KIDPOS","left:168px;top:118px")}</div>`;
+    if(k==="in")    return `<div class="scene"><span class="kid" style="left:83px;top:48px;z-index:1">🐱</span><div class="boxb"></div></div>`;
+  }
+  const n = window.Intl&&Intl.Segmenter ? [...new Intl.Segmenter("en",{granularity:"grapheme"}).segment(p)].length : (p.match(/\p{Extended_Pictographic}/gu)||[]).length;
+  return `<div class="emo ${n>1?"multi":""}">${p}</div>`;
+}
+
+// ---------- HOME UI ----------
+const $=id=>document.getElementById(id);
+function mastered(w){const s=stats[w.en];return s&&s.ok>=1&&s.ok>s.miss}
+function refreshHome(){
+  $("totalStars").textContent=totalStars;
+  $("wordCount").textContent=W.length;
+  $("masteredCount").textContent=W.filter(mastered).length;
+  const box=$("cats"); box.innerHTML="";
+  for(const [k,c] of Object.entries(CATS)){
+    const ws=W.filter(w=>w.cat===k), m=ws.filter(mastered).length;
+    const b=document.createElement("button");
+    b.className="cat"+(selected.has(k)&&!hardMode?" sel":""); b.style.background=c.c;
+    b.innerHTML=`<span class="chk">✔️</span><span class="e">${c.e}</span>${c.name}<div class="bar"><i style="width:${Math.round(m/ws.length*100)}%"></i></div>`;
+    b.onclick=()=>{sfx.tap();hardMode=false;$("hardBtn").classList.remove("sel");
+      selected.has(k)?selected.delete(k):selected.add(k); store.set("cats",[...selected]); refreshHome();};
+    box.appendChild(b);
+  }
+  const hard=W.filter(w=>stats[w.en]&&stats[w.en].miss>0&&!mastered(w));
+  $("hardBtn").style.display=hard.length?"":"none";
+  $("hardBtn").textContent=`💪 מילים שקשות לי (${hard.length})`;
+  document.querySelectorAll(".who button").forEach(b=>b.classList.toggle("sel",b.dataset.g===gender));
+  document.querySelectorAll("#lenRow .chip").forEach(b=>b.classList.toggle("sel",+b.dataset.n===roundLen));
+  $("soundBtn").textContent=soundOn?"🔊":"🔇";
+  $("startBtn").disabled = !hardMode && selected.size===0;
+}
+document.querySelectorAll(".who button").forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set("gender",gender);sfx.tap();refreshHome()});
+document.querySelectorAll("#lenRow .chip").forEach(b=>b.onclick=()=>{roundLen=+b.dataset.n;store.set("len",roundLen);sfx.tap();refreshHome()});
+$("allBtn").onclick=()=>{sfx.tap();hardMode=false;$("hardBtn").classList.remove("sel");
+  selected = selected.size===Object.keys(CATS).length? new Set() : new Set(Object.keys(CATS)); store.set("cats",[...selected]); refreshHome();};
+$("hardBtn").onclick=()=>{sfx.tap();hardMode=!hardMode;$("hardBtn").classList.toggle("sel",hardMode);refreshHome();};
+$("soundBtn").onclick=()=>{soundOn=!soundOn;store.set("sound",soundOn);refreshHome();sfx.tap()};
+
+// speech support notice
+(function(){
+  const ua=navigator.userAgent;
+  const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  let msg="";
+  if(!hasSR) msg="🙈 הדפדפן הזה לא יודע להקשיב לדיבור. אפשר לשחק במצב \"אני בודק/ת לבד\" – או לפתוח את הקישור ב<b>כרום</b> (מחשב/אנדרואיד) או ב<b>ספארי</b> (אייפון/אייפד) כדי שהאתר יקשיב.";
+  else if(inApp) msg="💡 אם המיקרופון לא עובד – פתחו את הקישור בדפדפן רגיל (כרום או ספארי) במקום בתוך האפליקציה.";
+  if(msg){$("noSpeech").innerHTML=msg;$("noSpeech").style.display="block";}
+})();
+
+// ---------- GAME ----------
+let deck=[], idx=0, tries=0, roundStars=0, streak=0, done=false, results=[], hintLevel=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startRound(){
+  let pool = hardMode ? W.filter(w=>stats[w.en]&&stats[w.en].miss>0&&!mastered(w)) : W.filter(w=>selected.has(w.cat));
+  if(!pool.length) return;
+  // weight: unmastered first
+  pool = shuffle(pool).sort((a,b)=>(mastered(a)?1:0)-(mastered(b)?1:0));
+  deck = shuffle(pool.slice(0,Math.min(roundLen,pool.length)));
+  idx=0; roundStars=0; streak=0; results=[];
+  show("game"); sfx.start(); loadCard();
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+function loadCard(){
+  stopListening();
+  const w=deck[idx]; tries=0; done=false; hintLevel=0;
+  const t=T[gender];
+  $("counter").textContent=`${idx+1} / ${deck.length}`;
+  $("prog").style.width=(idx/deck.length*100)+"%";
+  $("roundStars").textContent=roundStars;
+  $("pic").innerHTML=renderPic(w);
+  $("he").textContent=w.he;
+  $("cue").textContent="איך אומרים את זה באנגלית?";
+  $("answer").className="answer en"; $("answer").textContent=w.en;
+  $("hint").className="hint"; $("heard").textContent="";
+  $("nextBtn").classList.remove("on");
+  $("tools").style.display="";
+  $("hearBtn").textContent=t.hearIt;
+  if(hasSR){
+    $("micArea").style.display=""; $("selfcheck").classList.remove("on");
+    $("micLabel").textContent=t.press;
+  }else{
+    $("micArea").style.display="none"; $("selfcheck").classList.add("on");
+    $("gotIt").textContent=t.gotIt; $("heard").textContent=t.noMicFallback;
+  }
+}
+function setStreak(){
+  const s=$("streak");
+  if(streak>=2){s.textContent=`🔥 ${streak} ברצף!`;s.classList.remove("on");void s.offsetWidth;s.classList.add("on")}
+  else s.classList.remove("on");
+}
+function record(w,ok){
+  const s=stats[w.en]||{ok:0,miss:0};
+  ok?s.ok++:s.miss++; stats[w.en]=s; store.set("stats",stats);
+}
+function correct(){
+  if(done) return; done=true; stopListening();
+  const w=deck[idx], t=T[gender];
+  const pts = tries===0?3:tries===1?2:1;
+  roundStars+=pts; totalStars+=pts; store.set("stars",totalStars);
+  streak++; setStreak();
+  record(w, tries===0); results.push({w,ok:tries===0});
+  $("roundStars").textContent=roundStars;
+  $("answer").classList.add("on");
+  $("hint").className="hint";
+  $("heard").textContent="⭐".repeat(pts)+"  +"+pts;
+  const card=$("card"); card.classList.remove("yay"); void card.offsetWidth; card.classList.add("yay");
+  let msg=t.praise[Math.floor(Math.random()*t.praise.length)];
+  if(streak===3) msg="🔥 3 ברצף!"; else if(streak===5) msg="🚀 5 ברצף!!"; else if(streak>0&&streak%10===0) msg=`👑 ${streak} ברצף!!!`;
+  praise(msg); sfx.ok(); confetti(streak>=5?40:24);
+  setTimeout(()=>speak(EN_PRAISE[Math.floor(Math.random()*EN_PRAISE.length)],1),450);
+  $("micArea").style.display="none"; $("selfcheck").classList.remove("on"); $("tools").style.display="none";
+  setTimeout(()=>{ if(done && deck[idx]===w) next(); },1900);
+}
+function wrong(heardText){
+  const w=deck[idx], t=T[gender];
+  tries++; streak=0; setStreak(); sfx.bad();
+  const card=$("card"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("heard").textContent = heardText ? `שמעתי: "${heardText}" – ${t.again}` : t.again;
+  if(tries===2) giveHint();
+  if(tries>=3){
+    // reveal & let her repeat
+    $("answer").classList.add("on"); speak(w.en,.75);
+    $("cue").textContent=t.say;
+    $("heard").textContent = heardText ? `שמעתי: "${heardText}"` : "";
+    if(tries>=4){ done=true; record(w,false); results.push({w,ok:false}); $("nextBtn").classList.add("on"); $("micArea").style.display="none"; $("tools").style.display="none"; $("selfcheck").classList.remove("on"); $("heard").textContent="לא נורא! נתרגל אותה שוב בפעם הבאה 💜"; }
+  }
+}
+function giveHint(){
+  const w=deck[idx]; hintLevel++;
+  $("hint").innerHTML=`💡 מתחיל ב: <span class="en" style="font-size:28px;font-weight:700">${w.en.split("").map((ch,i)=>i<(hintLevel===1?1:Math.ceil(w.en.length/2))?ch:(ch===" "?"&nbsp;&nbsp;":"_")).join(" ")}</span>`;
+  $("hint").classList.add("on");
+}
+function next(){ idx++; if(idx>=deck.length) finish(); else loadCard(); }
+function skip(){ const w=deck[idx]; if(!done){record(w,false);results.push({w,ok:false});} streak=0; next(); }
+
+function startListening(){
+  if(!hasSR||done) return;
+  if(listening){stopListening();return}
+  speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
+  const t=T[gender];
+  try{
+    rec=new SR(); rec.lang="en-US"; rec.interimResults=false; rec.maxAlternatives=8; rec.continuous=false;
+  }catch(e){return}
+  let got=false;
+  rec.onresult=e=>{
+    got=true;
+    const alts=[]; for(const r of e.results) for(let i=0;i<r.length;i++) alts.push(r[i].transcript);
+    const w=deck[idx];
+    if(isMatch(alts,w)) correct(); else wrong(alts[0]);
+  };
+  rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      $("heard").innerHTML="🎙️ צריך לאשר גישה למיקרופון (בהגדרות הדפדפן) – או לשחק עם הכפתורים למטה";
+      $("micArea").style.display="none"; $("selfcheck").classList.add("on");
+    } else if(e.error==="no-speech"){ $("heard").textContent="לא שמעתי כלום 🤔 נסו שוב וקרוב יותר למיקרופון"; }
+  };
+  rec.onend=()=>{listening=false;$("micBtn").classList.remove("listening");$("micBtn").textContent="🎤";if(!done)$("micLabel").textContent=t.press;};
+  try{rec.start();listening=true;$("micBtn").classList.add("listening");$("micBtn").textContent="👂";$("micLabel").textContent=t.listen;$("heard").textContent="";}
+  catch(e){listening=false}
+  setTimeout(()=>{ if(listening&&!got) try{rec.stop()}catch(e){} },8000);
+}
+function stopListening(){ if(rec){try{rec.abort()}catch(e){}} listening=false; $("micBtn").classList.remove("listening"); $("micBtn").textContent="🎤"; }
+
+$("micBtn").onclick=startListening;
+$("hintBtn").onclick=()=>{sfx.tap(); if(hintLevel<2) giveHint(); else speak(deck[idx].en,.75);};
+$("hearBtn").onclick=()=>{sfx.tap(); const w=deck[idx]; speak(w.en,.75); if(tries<1)tries=1; $("answer").classList.add("on"); };
+$("skipBtn").onclick=()=>{sfx.tap(); skip();};
+$("nextBtn").onclick=()=>{sfx.tap(); next();};
+$("gotIt").onclick=()=>{ correct(); };
+$("notYet").onclick=()=>{ wrong(""); if(!$("answer").classList.contains("on")){ $("answer").classList.add("on"); speak(deck[idx].en,.75);} };
+$("quitBtn").onclick=()=>{stopListening(); show("home"); refreshHome();};
+$("startBtn").onclick=startRound;
+$("againBtn").onclick=startRound;
+$("homeBtn").onclick=()=>{show("home");refreshHome()};
+
+function finish(){
+  stopListening();
+  $("prog").style.width="100%";
+  const t=T[gender];
+  const first=results.filter(r=>r.ok).length, n=results.length||1, pct=first/n;
+  const max=deck.length*3, starN = roundStars>=max*.9?3:roundStars>=max*.6?2:1;
+  $("trophy").textContent = pct>=.9?"🏆":pct>=.7?"🥇":pct>=.4?"🥈":"🌱";
+  $("endTitle").innerHTML = t.end[pct>=.9?0:pct>=.7?1:pct>=.4?2:3];
+  $("endStars").textContent = "⭐".repeat(starN)+"☆".repeat(3-starN);
+  $("endLine").innerHTML = `צדקת מיד ב-<b>${first}</b> מתוך <b>${results.length}</b> מילים · אספת <b>${roundStars}</b> כוכבים`;
+  // sticker reward
+  const newSticker = STICKERS[Math.floor(Math.random()*STICKERS.length)];
+  stickers.push(newSticker); stickers=stickers.slice(-60); store.set("stickers",stickers);
+  $("stickers").innerHTML = stickers.map((s,i)=>i===stickers.length-1?`<span style="animation:bob 1s infinite;display:inline-block;font-size:44px">${s}</span>`:s).join("");
+  const miss=[...new Map(results.filter(r=>!r.ok).map(r=>[r.w.en,r.w])).values()];
+  $("practiceBox").style.display=miss.length?"":"none";
+  $("practiceList").innerHTML = miss.map(w=>`<span data-w="${w.en}">${w.he} = <b class="en">${w.en}</b> 🔊</span>`).join("");
+  $("practiceList").querySelectorAll("span").forEach(s=>s.onclick=()=>speak(s.dataset.w,.75));
+  show("end"); sfx.win(); confetti(70);
+  setTimeout(()=>speak(pct>=.7?"Fantastic! You are a superstar!":"Good job! Keep practicing!",.95),600);
+}
+
+// ---------- FX ----------
+function praise(msg){const p=$("praise");p.textContent=msg;p.classList.remove("on");void p.offsetWidth;p.classList.add("on")}
+function confetti(n=30){
+  const em=["🎉","⭐","✨","🌟","💖","🎊","🌈","💜","🟡","🔵"];
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div"); d.className="particle"; d.textContent=em[Math.floor(Math.random()*em.length)];
+    const x=window.innerWidth/2, y=window.innerHeight*.4;
+    d.style.left=x+"px"; d.style.top=y+"px"; document.body.appendChild(d);
+    const ang=Math.random()*Math.PI*2, sp=120+Math.random()*260, dx=Math.cos(ang)*sp, dy=Math.sin(ang)*sp-120;
+    d.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:1},
+               {transform:`translate(${dx}px,${dy+300}px) scale(1) rotate(${Math.random()*720-360}deg)`,opacity:0}],
+              {duration:1200+Math.random()*700,easing:"cubic-bezier(.2,.8,.4,1)"}).onfinish=()=>d.remove();
+  }
+}
+
+refreshHome();
+</script>
+</body>
+</html>
